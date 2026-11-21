@@ -2,8 +2,9 @@ from dataclasses import dataclass
 
 import parser
 
-type Instruction = Return | Unary
+type Instruction = Return | Unary | Binary
 type UnaryOperator = Complement | Negate
+type BinaryOperator = Add | Subtract | Multiply | Divide | Remainder
 type Val = Constant | Var
 
 
@@ -29,6 +30,13 @@ class Unary:
     src: Val
     dst: Val
 
+@dataclass
+class Binary:
+    binary_operator: BinaryOperator
+    src1: Val
+    src2: Val
+    dst: Val
+
 
 @dataclass
 class Constant:
@@ -49,6 +57,26 @@ class Complement:
 class Negate:
     pass
 
+@dataclass
+class Add:
+    pass
+
+@dataclass
+class Subtract:
+    pass
+
+@dataclass
+class Multiply:
+    pass
+
+@dataclass
+class Divide:
+    pass
+
+@dataclass
+class Remainder:
+    pass
+
 
 class TackyError(Exception):
     pass
@@ -64,6 +92,21 @@ class Tacky:
                 return Complement()
             case parser.Negate():
                 return Negate()
+            case _:
+                raise TackyError(f"Unexpected operator: {op}")
+
+    def convert_binoperator(self, op: parser.BinaryOperator) -> BinaryOperator:
+        match op:
+            case parser.Add():
+                return Add()
+            case parser.Subtract():
+                return Subtract()
+            case parser.Multiply():
+                return Multiply()
+            case parser.Divide():
+                return Divide()
+            case parser.Remainder():
+                return Remainder()
             case _:
                 raise TackyError(f"Unexpected operator: {op}")
 
@@ -96,6 +139,14 @@ class Tacky:
                 dst = Var(dst_name)
                 tacky_op = self.convert_operator(op)
                 instructions.append(Unary(tacky_op, src, dst))
+                return dst
+            case parser.Binary(op, exp1, exp2):
+                var1 = self.emit_tacky(exp1, instructions)
+                var2 = self.emit_tacky(exp2, instructions)
+                dst_name = self.temp_name()
+                dst = Var(dst_name)
+                tacky_op = self.convert_binoperator(op)
+                instructions.append(Binary(tacky_op, var1, var2, dst))
                 return dst
             case _:
                 raise TackyError(f"Error while processing TACKY at {exp}")
