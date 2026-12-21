@@ -1,0 +1,4 @@
+{
+  "setup": "pipx install uv",
+  "tools": ["Bash(./test.sh)"]
+}
