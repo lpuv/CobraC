@@ -11,5 +11,5 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { submodules: true }
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: ./test.sh
